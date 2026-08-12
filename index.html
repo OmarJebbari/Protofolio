@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Omar Jebbari — Big Data &amp; AI Engineer</title>
+<meta name="description" content="Omar Jebbari — Big Data &amp; AI Engineer. I turn raw, chaotic data into pipelines and models that ship to production." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<!-- Three.js (r128 UMD global) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- React 18.3.1 UMD dev + Babel standalone -->
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"></script>
+
+<style>
+  :root{
+    --bg:        oklch(15% 0.008 250);
+    --surface:   oklch(18.5% 0.009 250);
+    --surface-2: oklch(22% 0.010 250);
+    --fg:        oklch(96% 0.004 250);
+    --muted:     oklch(68% 0.012 250);
+    --border:    oklch(28% 0.012 250);
+    --border-soft: oklch(24% 0.010 250);
+    --accent:    oklch(78% 0.16 145);
+    --accent-on: oklch(15% 0.008 250);
+    --accent-soft: color-mix(in oklab, var(--accent), transparent 84%);
+    --warn:      oklch(80% 0.14 75);
+    --danger:    oklch(68% 0.18 25);
+    --success:   oklch(78% 0.16 145);
+
+    --font-display: "Space Grotesk", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 15px;
+    --text-lg: 18px;
+    --text-xl: 22px;
+    --text-2xl: 28px;
+    --text-3xl: 36px;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-pill: 9999px;
+
+    --container: 1080px;
+    --gutter: clamp(32px, 6vw, 64px);
+
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *{ box-sizing: border-box; }
+  html{
+    scroll-padding-top: 84px;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce){
+    /* reduced motion */
+  }
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+  /* faint grid texture — data-viz motif, not a blob */
+  body::before{
+    content:"";
+    position: fixed;
+    inset:0;
+    background-image:
+      linear-gradient(to right, oklch(28% 0.012 250 / 0.25) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(28% 0.012 250 / 0.25) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    pointer-events:none;
+    z-index:0;
+  }
+  a{ color: var(--fg); text-decoration:none; }
+  ::selection{ background: var(--accent); color: var(--accent-on); }
+
+  :focus-visible{
+    outline:none;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+    border-radius: 4px;
+  }
+
+  .container{
+    width:100%;
+    max-width: var(--container);
+    margin:0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- Typography ---------- */
+  h1,h2,h3{ font-family: var(--font-display); font-weight:600; margin:0; line-height:1.1; letter-spacing:-0.02em; }
+  .display{ font-family: var(--font-display); font-weight:700; letter-spacing:-0.02em; }
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight:500;
+  }
+  .accent-eyebrow{ color: var(--accent); }
+  .lead{ font-size: var(--text-lg); line-height:1.55; color: var(--muted); max-width: 56ch; }
+  .mono{ font-family: var(--font-mono); }
+
+  section{ position:relative; z-index:1; }
+  .section{ padding-block: clamp(72px, 10vw, 128px); }
+  .section-head{ margin-bottom: clamp(32px, 5vw, 56px); max-width: 70ch; }
+  .section-title{ font-size: var(--text-3xl); margin-top: 12px; }
+
+  /* ---------- Nav ---------- */
+  .nav{
+    position: fixed; top:0; left:0; right:0;
+    z-index: 50;
+    transition: background var(--ease) 240ms, border-color var(--ease) 240ms;
+    border-bottom: 1px solid transparent;
+  }
+  .nav.scrolled{
+    background: color-mix(in oklab, var(--bg), transparent 12%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family: var(--font-mono); font-weight:600; font-size: var(--text-sm);
+    letter-spacing: 0.02em;
+  }
+  .brand .dot{
+    width:8px; height:8px; border-radius:50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .nav-links{ display:flex; align-items:center; gap: 28px; }
+  .nav-links a{
+    font-family: var(--font-mono); font-size: var(--text-sm);
+    color: var(--muted); letter-spacing:0.02em;
+    transition: color var(--ease) 150ms;
+  }
+  .nav-links a:hover{ color: var(--fg); }
+  .nav-cta{
+    font-family: var(--font-mono); font-size: var(--text-sm); font-weight:500;
+    color: var(--fg); background: var(--surface);
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    letter-spacing:0.02em; transition: background var(--ease) 150ms, border-color var(--ease) 150ms;
+  }
+  .nav-cta:hover{ background: var(--surface-2); border-color: oklch(34% 0.012 250); }
+  .nav-toggle{
+    display:none; background:none; border:1px solid var(--border);
+    color: var(--fg); width:42px; height:42px; border-radius: var(--radius-sm);
+    cursor:pointer; align-items:center; justify-content:center;
+  }
+  @media (max-width: 760px){
+    .nav-links{
+      position: fixed; inset:64px 0 auto 0;
+      flex-direction:column; gap:0;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 8px var(--gutter) 16px;
+      transform: translateY(-130%);
+      transition: transform var(--ease) 240ms;
+    }
+    .nav-links.open{ transform: translateY(0); }
+    .nav-links a{ width:100%; padding:14px 0; border-bottom:1px solid var(--border-soft); }
+    .nav-links a:last-of-type{ border-bottom:none; }
+    .nav-cta{ margin-top:10px; text-align:center; }
+    .nav-toggle{ display:inline-flex; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{ position:relative; min-height: 100svh; display:flex; align-items:center; overflow:hidden; }
+  .hero-canvas{
+    position:absolute; inset:0; z-index:0;
+    pointer-events:none;
+  }
+  .hero-scrim{
+    position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse 70% 50% at 70% 40%, oklch(78% 0.16 145 / 0.10), transparent 60%),
+      linear-gradient(to bottom, transparent 55%, var(--bg) 100%);
+    pointer-events:none;
+  }
+  .hero-inner{ position:relative; z-index:2; padding-block: 120px 80px; max-width: 60rem; }
+  .hero-status{
+    display:inline-flex; align-items:center; gap:10px;
+    font-family: var(--font-mono); font-size: var(--text-xs);
+    text-transform:uppercase; letter-spacing:0.1em;
+    color: var(--muted);
+    padding:7px 12px; border:1px solid var(--border);
+    border-radius: var(--radius-pill); background: color-mix(in oklab, var(--surface), transparent 50%);
+  }
+  .hero-status .pulse{
+    width:7px; height:7px; border-radius:50%; background: var(--accent);
+    box-shadow:0 0 10px var(--accent);
+    animation: pulse 2.4s var(--ease) infinite;
+  }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.35} }
+  .hero-title{
+    font-size: clamp(2.4rem, 7vw, 5.25rem);
+    line-height:1.06; margin-top: 24px;
+  }
+  .hero-title .ln{ display:block; }
+  .hero-role{
+    font-family: var(--font-mono); font-size: var(--text-lg);
+    color: var(--accent); margin-top: 18px; letter-spacing:0.01em;
+  }
+  .hero-line{ font-size: var(--text-lg); color: var(--muted); margin-top: 18px; max-width: 52ch; }
+  .hero-actions{ display:flex; flex-wrap:wrap; gap:14px; margin-top: 36px; }
+
+  .btn{
+    font-family: var(--font-mono); font-size: var(--text-sm); font-weight:500;
+    letter-spacing:0.02em;
+    display:inline-flex; align-items:center; gap:10px;
+    padding: 13px 20px; border-radius: var(--radius-sm);
+    border:1px solid var(--border); color: var(--fg); background: var(--surface);
+    cursor:pointer; transition: transform var(--ease) 120ms, background var(--ease) 150ms, border-color var(--ease) 150ms;
+    text-decoration:none;
+  }
+  .btn:hover{ background: var(--surface-2); border-color: oklch(34% 0.012 250); }
+  .btn:active{ transform: translateY(2px); }
+  .btn-primary{
+    background: var(--accent); color: var(--accent-on); border-color: var(--accent);
+  }
+  .btn-primary:hover{ background: color-mix(in oklab, var(--accent), white 6%); border-color: color-mix(in oklab, var(--accent), white 6%); }
+  .btn-ghost{ background: transparent; border-color: var(--border); color: var(--muted); }
+  .btn-ghost:hover{ background: var(--surface); border-color: oklch(40% 0.02 160); color: var(--fg); }
+  .btn:focus-visible{ outline:none; box-shadow: var(--focus-ring); }
+  .btn .arrow{ transition: transform var(--ease) 150ms; }
+  .btn:hover .arrow{ transform: translateX(3px); }
+
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap: 28px; margin-top: 48px;
+    font-family: var(--font-mono); font-size: var(--text-xs);
+    color: var(--muted); text-transform:uppercase; letter-spacing:0.08em;
+  }
+  .hero-meta span b{ color: var(--fg); font-weight:500; }
+
+  .scroll-hint{
+    position:absolute; left:50%; bottom: 26px; transform: translateX(-50%);
+    z-index:2; font-family: var(--font-mono); font-size: 11px;
+    color: var(--muted); letter-spacing:0.1em; text-transform:uppercase;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .scroll-hint .bar{ width:1px; height:34px; background: linear-gradient(var(--accent), transparent); animation: drop 2s var(--ease) infinite; }
+  @keyframes drop{ 0%{transform:scaleY(0); transform-origin:top} 50%{transform:scaleY(1); transform-origin:top} 51%{transform-origin:bottom} 100%{transform:scaleY(0); transform-origin:bottom} }
+
+  /* ---------- Stat strip ---------- */
+  .stat-strip{
+    border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+    background: color-mix(in oklab, var(--surface), transparent 40%);
+  }
+  .stat-grid{
+    display:grid; grid-template-columns: repeat(4, 1fr);
+  }
+  .stat{ padding: 26px 0; border-right:1px solid var(--border-soft); }
+  .stat:last-child{ border-right:none; }
+  .stat .num{ font-family: var(--font-display); font-size: var(--text-2xl); font-weight:600; letter-spacing:-0.02em; }
+  .stat .num .unit{ color: var(--accent); }
+  .stat .lab{ font-family: var(--font-mono); font-size: 11px; text-transform:uppercase; letter-spacing:0.08em; color: var(--muted); margin-top:6px; }
+  @media (max-width:760px){
+    .stat-grid{ grid-template-columns: repeat(2,1fr); }
+    .stat{ padding:20px 0; }
+    .stat:nth-child(2){ border-right:none; }
+    .stat:nth-child(1),.stat:nth-child(2){ border-bottom:1px solid var(--border-soft); }
+  }
+
+  /* ---------- Projects ---------- */
+  .projects-grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--border);
+    border:1px solid var(--border); border-radius: var(--radius-md); overflow:hidden;
+  }
+  @media (max-width: 980px){ .projects-grid{ grid-template-columns: repeat(2,1fr);} }
+  @media (max-width: 620px){ .projects-grid{ grid-template-columns: 1fr; } }
+  .project{
+    background: var(--surface);
+    padding: 28px; display:flex; flex-direction:column; gap:14px;
+    position:relative; transition: background var(--ease) 180ms;
+  }
+  .project:hover{ background: var(--surface-2); }
+  .project-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .project-name{ font-family: var(--font-display); font-size: var(--text-lg); font-weight:600; line-height:1.2; }
+  .project-idx{ font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing:0.08em; }
+  .project-desc{ font-size: var(--text-sm); color: var(--muted); line-height:1.55; flex:1; }
+  .tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  .tag{
+    font-family: var(--font-mono); font-size: 11px; letter-spacing:0.02em;
+    color: var(--muted); border:1px solid var(--border);
+    padding: 4px 8px; border-radius: var(--radius-sm); background: var(--bg);
+  }
+  .project-link{
+    font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing:0.06em;
+    text-transform:uppercase; color: var(--fg);
+    display:inline-flex; align-items:center; gap:8px; margin-top:6px;
+    transition: color var(--ease) 150ms;
+  }
+  .project-link:hover{ color: var(--accent); }
+  .project-link .arrow{ transition: transform var(--ease) 150ms; }
+  .project-link:hover .arrow{ transform: translate(2px,-2px); }
+
+  .private-list{
+    margin-top: 28px; display:flex; flex-wrap:wrap; gap:10px;
+  }
+  .private-chip{
+    font-family: var(--font-mono); font-size: 11px; letter-spacing:0.04em;
+    color: var(--muted); border:1px dashed var(--border);
+    padding:7px 12px; border-radius: var(--radius-pill);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .private-chip svg{ opacity:.7; }
+
+  /* ---------- Timeline ---------- */
+  .timeline{ position:relative; padding-left: 28px; }
+  .timeline::before{
+    content:""; position:absolute; left:5px; top:6px; bottom:6px; width:1px;
+    background: var(--border);
+  }
+  .tl-item{ position:relative; padding-bottom: 30px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-item::before{
+    content:""; position:absolute; left:-28px; top:6px;
+    width:11px; height:11px; border-radius:50%;
+    background: var(--bg); border:2px solid var(--border);
+  }
+  .tl-item.active::before{ border-color: var(--accent); background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  .tl-date{ font-family: var(--font-mono); font-size: 11px; text-transform:uppercase; letter-spacing:0.08em; color: var(--muted); }
+  .tl-title{ font-family: var(--font-display); font-size: var(--text-base); font-weight:600; margin-top:4px; }
+  .tl-org{ font-size: var(--text-sm); color: var(--muted); margin-top:2px; }
+
+  .dual{ display:grid; grid-template-columns: 1fr 1fr; gap: clamp(32px,5vw,64px); }
+  @media (max-width: 760px){ .dual{ grid-template-columns: 1fr; } }
+
+  /* ---------- About ---------- */
+  .about-grid{ display:grid; grid-template-columns: 1.1fr .9fr; gap: clamp(32px,5vw,64px); align-items:start; }
+  @media (max-width: 860px){ .about-grid{ grid-template-columns: 1fr; } }
+  .about-text p{ margin:0 0 18px; color: var(--muted); max-width: 60ch; }
+  .about-text p b{ color: var(--fg); font-weight:500; }
+  .skill-cluster{ display:grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); border:1px solid var(--border); border-radius: var(--radius-md); overflow:hidden; }
+  .skill-cell{ background: var(--surface); padding:18px 20px; }
+  .skill-cell h4{ margin:0 0 10px; font-family: var(--font-mono); font-size: 11px; text-transform:uppercase; letter-spacing:0.1em; color: var(--muted); font-weight:500; }
+  .skill-cell ul{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
+  .skill-cell li{ font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg); display:flex; align-items:center; gap:9px; }
+  .skill-cell li::before{ content:""; width:5px; height:5px; border-radius:1px; background: var(--border); flex:none; }
+
+  /* ---------- Terminal easter egg ---------- */
+  .terminal-wrap{ margin-top: 28px; }
+  /* ---------- Terminal ---------- */
+  .terminal-wrap{ position:relative; max-width:800px; margin:0 auto; perspective:1000px; }
+  .term{
+    background: #0d0d0d; border:1px solid rgba(255,255,255,0.08); border-radius: 10px; overflow:hidden;
+    box-shadow: 0 30px 60px -15px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.03) inset;
+  }
+  .term-bar{
+    padding: 12px 18px; display:flex; align-items:center; justify-content:space-between;
+    background: #1a1a1a; border-bottom:1px solid rgba(255,255,255,0.05);
+    font-family: var(--font-mono); font-size: 11px; color: #808080; letter-spacing:0.04em;
+  }
+  .term-dots{ display:flex; gap:8px; }
+  .term-dots i{ width:12px; height:12px; border-radius:50%; display:inline-block; }
+  .term-dots i:nth-child(1){ background: #ff5f56; }
+  .term-dots i:nth-child(2){ background: #ffbd2e; }
+  .term-dots i:nth-child(3){ background: #27c93f; }
+  .term-body{
+    padding: 24px; min-height: 280px; max-height: 460px; overflow-x:hidden; overflow-y:auto;
+    font-family: var(--font-mono); font-size: var(--text-sm); line-height:1.6;
+    background: #0d0d0d; color: #d4d4d4;
+  }
+  .term-line{ white-space:pre-wrap; word-break:break-word; color: #d4d4d4; margin-bottom:2px; }
+  .term-line.dim{ color: #888888; }
+  .term-line.ok{ color: #4ade80; }
+  .term-line.warn{ color: #fbbf24; text-shadow: 0 0 8px rgba(251,191,36,0.3); }
+  .term-line.banner{
+    color: #60a5fa; white-space: pre; font-size: 13px; line-height: 1.15;
+    letter-spacing: 0.02em; overflow-x: auto; margin-bottom: 16px; user-select: none;
+    text-shadow: 0 0 12px rgba(96,165,250,0.4);
+  }
+  
+  /* Colored Prompt */
+  .term-prompt-row{ display:flex; align-items:flex-start; margin-top:10px; }
+  .term-prompt{ display:flex; gap:0; user-select:none; margin-right:10px; white-space:nowrap; }
+  .term-prompt .user{ color: #4ade80; font-weight:600; }
+  .term-prompt .colon{ color: #d4d4d4; margin: 0 1px; }
+  .term-prompt .path{ color: #3b82f6; font-weight:600; }
+  .term-prompt .sym{ color: #d4d4d4; margin-left:6px; }
+  
+  .term-input{
+    flex:1; background:none; border:none; outline:none; color: #d4d4d4;
+    font-family: var(--font-mono); font-size: var(--text-sm); caret-color: #d4d4d4;
+    min-width: 0; /* allows shrinking in flex */
+  }
+  .term-hint{ font-family: var(--font-mono); font-size:11px; color: var(--muted); margin-top:12px; letter-spacing:0.04em; text-align:center; }
+  .term-hint kbd{ font-family: var(--font-mono); background:#1a1a1a; border:1px solid #333; border-radius:4px; padding:2px 6px; color: #bbb; }
+
+  /* Run button */
+  .term-run{
+    flex: none; cursor: pointer; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-left:12px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm);
+    padding: 6px 12px; transition: all 150ms var(--ease);
+  }
+  .term-run:hover{ background: var(--accent); color: var(--accent-on); border-color:var(--accent); }
+  .term-run:focus-visible{ outline: none; box-shadow: var(--focus-ring); }
+  .term-run:active{ transform: translateY(1px); }
+
+  /* ASCII section divider — reinforces the terminal identity */
+  .ascii-rule-wrap{ position: relative; margin: 0 auto; max-width: var(--container-max); padding-inline: var(--container-gutter-desktop); }
+  .ascii-rule{
+    display:flex; align-items:center; gap:14px;
+    font-family: var(--font-mono); font-size: 11px; line-height: 1; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase; user-select: none; margin: 0;
+  }
+  .ascii-rule::before, .ascii-rule::after{
+    content:""; flex:1; height:1px;
+    background: repeating-linear-gradient(90deg, var(--border) 0 6px, transparent 6px 12px);
+  }
+  .ascii-rule .lab{ flex:none; white-space:nowrap; }
+
+  /* ---------- Contact ---------- */
+  .contact{
+    border-top:1px solid var(--border);
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 120%, oklch(78% 0.16 145 / 0.10), transparent 60%);
+  }
+  .contact-inner{ text-align:center; max-width: 60ch; margin:0 auto; }
+  .contact-title{ font-size: clamp(2rem, 5vw, 3rem); margin-top:12px; }
+  .contact-sub{ color: var(--muted); margin: 18px auto 14px; }
+  .contact-email{
+    font-family: var(--font-mono); font-size: var(--text-sm); color: var(--muted);
+    margin: 0 0 28px; display:inline-flex; align-items:center; gap:8px;
+  }
+  .contact-email a{ color: var(--fg); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; transition: color var(--motion-fast) var(--ease), text-decoration-color var(--motion-fast) var(--ease); }
+  .contact-email a:hover{ color: var(--accent); text-decoration-color: var(--accent); }
+  .contact-email a:focus-visible{ outline: none; box-shadow: var(--focus-ring); border-radius: 2px; }
+  .contact-actions{ display:flex; flex-wrap:wrap; gap:14px; justify-content:center; }
+
+  .footer{
+    border-top:1px solid var(--border); padding-block: 28px;
+    font-family: var(--font-mono); font-size: 11px; color: var(--muted);
+    letter-spacing:0.04em; text-transform:uppercase;
+  }
+  .ascii-pipe{
+    font-family: var(--font-mono); font-size: 11px; color: var(--accent);
+    letter-spacing:0.04em; text-transform:none; text-align:center; white-space:nowrap;
+    overflow-x:auto; opacity:.8; margin:0 0 18px; user-select:none;
+  }
+  .footer-inner{ display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; justify-content:space-between; }
+  .footer a:hover{ color: var(--fg); }
+  .footer-links{ display:flex; gap:22px; flex-wrap:wrap; }
+
+  /* reveal — 3D cinematic expo curve */
+  .reveal{ opacity:0; transform: perspective(1200px) translate3d(0, 48px, -40px) rotateX(-8deg); transition: opacity 1s var(--ease-out-expo), transform 1s var(--ease-out-expo); will-change: opacity, transform; }
+  .reveal.in{ opacity:1; transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg); }
+  @media (prefers-reduced-motion: reduce){
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .hero-status .pulse, .scroll-hint .bar, .statusbar .live{ animation:none; }
+  }
+
+  /* scroll progress bar */
+  .progress{ position:fixed; top:0; left:0; height:2px; width:100%; background: var(--accent); z-index:60; box-shadow: 0 0 12px var(--accent); transform: scaleX(0); transform-origin: left; will-change: transform; }
+
+  /* typewriter caret */
+  .caret{ display:inline-block; color: var(--accent); margin-left:3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink{ 0%,50%{opacity:1} 50.01%,100%{opacity:0} }
+
+  /* ---------- ASCII hero brackets ---------- */
+  .hero-frame{ position:relative; display:inline-block; }
+  .hero-bracket{
+    position:absolute; font-family: var(--font-mono); font-weight: 400;
+    color: var(--accent); opacity:.32; user-select:none; line-height:1;
+    font-size: clamp(18px, 2.4vw, 26px);
+  }
+  .hero-bracket.tl{ top:-14px; left:-22px; }
+  .hero-bracket.tr{ top:-14px; right:-22px; }
+  .hero-bracket.bl{ bottom:-10px; left:-22px; }
+  .hero-bracket.br{ bottom:-10px; right:-22px; }
+  @media (max-width: 560px){
+    .hero-bracket.tl,.hero-bracket.bl{ left:-12px; }
+    .hero-bracket.tr,.hero-bracket.br{ right:-12px; }
+  }
+
+  /* ---------- ASCII status bar (vim/tmux style) ---------- */
+  .statusbar{
+    position: fixed; left:0; right:0; bottom:0; z-index:55;
+    display:flex; align-items:center; gap:0;
+    height:24px; padding:0 14px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing:.04em;
+    color: var(--muted); background: oklch(14% 0.008 250);
+    border-top: 1px solid var(--border);
+    pointer-events:none; user-select:none;
+    white-space:nowrap; overflow:hidden;
+  }
+  .statusbar .seg{ display:inline-flex; align-items:center; gap:7px; padding-right:14px; }
+  .statusbar .seg + .seg{ padding-left:14px; border-left:1px solid var(--border); }
+  .statusbar .mid{ flex:1; text-align:center; color: var(--fg-2); text-transform:uppercase; letter-spacing:.1em; }
+  .statusbar .right{ margin-left:auto; display:flex; gap:0; }
+  .statusbar .live{
+    width:7px; height:7px; border-radius:50%; background: var(--accent);
+    box-shadow: 0 0 8px var(--accent); animation: livedot 2s ease-in-out infinite;
+  }
+  @keyframes livedot{ 0%,100%{opacity:1} 50%{opacity:.35} }
+  .statusbar b{ color: var(--fg); font-weight:500; }
+  @media (max-width: 820px){ .statusbar{ display:none; } }
+  @media (min-width: 821px){ body{ padding-bottom: 24px; } }
+
+  /* nav active link */
+  .nav-links a.active{ color: var(--fg); }
+  .nav-links a.active::before{ content:"› "; color: var(--accent); }
+
+  /* project filters */
+  .filters{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 30px; }
+  .filter-btn{
+    font-family: var(--font-mono); font-size: var(--text-xs); font-weight:500;
+    letter-spacing:0.06em; text-transform:uppercase;
+    padding:9px 15px; border-radius: var(--radius-sm);
+    border:1px solid var(--border); background: var(--surface); color: var(--muted);
+    cursor:pointer; transition: color var(--ease) 150ms, border-color var(--ease) 150ms, background var(--ease) 150ms;
+  }
+  .filter-btn:hover{ color: var(--fg); border-color: oklch(34% 0.012 250); }
+  .filter-btn[aria-pressed="true"]{ color: var(--accent-on); background: var(--accent); border-color: var(--accent); }
+  .filter-btn .fc{ opacity:.55; margin-left:5px; }
+
+  /* project card tilt (desktop only) */
+  .project{ transition: background var(--ease) 180ms, transform 120ms var(--ease), border-color var(--ease) 180ms; will-change: transform; }
+  .projects-grid.is-filtering .project{ animation: fadeUp 360ms var(--ease) both; }
+  @keyframes fadeUp{ from{opacity:0; transform: translateY(10px);} to{opacity:1; transform:none;} }
+  .project-name, .project-idx, .tags, .project-link{ transform: translateZ(1px); }
+
+  /* skill cluster focus interaction */
+  .skill-cell{ transition: background var(--ease) 180ms, opacity var(--ease) 180ms; }
+  .skill-cluster:hover .skill-cell{ opacity:.45; }
+  .skill-cluster .skill-cell:hover{ opacity:1; background: var(--surface-2); }
+  .skill-cell li{ transition: color var(--ease) 120ms; cursor:default; }
+  .skill-cell li::before{ transition: background var(--ease) 120ms; }
+  .skill-cell li:hover{ color: var(--accent); }
+  .skill-cell li:hover::before{ background: var(--accent); }
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .caret{ animation:none; }
+    .progress{ transition:none; }
+    .projects-grid.is-filtering .project{ animation:none; }
+  }
+
+  /* external-link toast (shown when popups are blocked by the preview sandbox) */
+  .ext-toast{
+    position:fixed; z-index:9999; left:50%; bottom:28px; transform:translate(-50%, 24px);
+    max-width:min(90vw, 560px); padding:12px 16px; border-radius: var(--radius-md);
+    background: var(--surface); border:1px solid var(--border); box-shadow: var(--elev-raised);
+    font-family: var(--font-mono); font-size: var(--text-xs); line-height:1.5; color: var(--fg);
+    opacity:0; pointer-events:none; transition: opacity var(--motion-base) var(--ease), transform var(--motion-base) var(--ease);
+  }
+  .ext-toast.show{ opacity:1; transform:translate(-50%, 0); }
+  .ext-toast b{ color: var(--accent); font-weight:600; }
+  .ext-toast .ext-url{ display:block; margin-top:4px; color: var(--muted); word-break:break-all; }
+
+  /* visually hidden */
+  .vh{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+  /* diagnostic error overlay — only visible if the app fails to boot */
+  #od-error{
+    position:fixed; inset:auto 16px 16px 16px; z-index:10000; display:none;
+    max-width:680px; margin:0 auto; padding:14px 16px; border-radius:10px;
+    background:#1a1410; border:1px solid #b33a3a; color:#ffd9d9;
+    font-family: ui-monospace, Menlo, monospace; font-size:13px; line-height:1.55;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5); white-space:pre-wrap; word-break:break-word;
+  }
+  #od-error.show{ display:block; }
+  #od-error b{ color:#ff8b8b; }
+
+  /* ---------- Neural net section ---------- */
+  .neural-section{ position:relative; }
+  .neural-stage{
+    position:relative; margin-top: clamp(12px, 2vw, 24px);
+    border:1px solid var(--border); border-radius: var(--radius-md); overflow:hidden;
+    background:
+      radial-gradient(120% 100% at 50% 0%, oklch(22% 0.014 250), transparent 62%),
+      radial-gradient(80% 60% at 50% 110%, oklch(48% 0.06 160 / 0.10), transparent 70%),
+      var(--surface);
+    box-shadow: 0 30px 80px -40px rgba(0,0,0,.6);
+  }
+  .neural-canvas-wrap{ position:relative; width:100%; height: clamp(380px, 56vw, 620px); cursor: grab; touch-action: none; }
+  .neural-canvas-wrap.grabbing{ cursor: grabbing; }
+  .neural-canvas-wrap canvas{ display:block; width:100%; height:100%; }
+  .neural-stage-inner{ position:relative; will-change: transform; }
+  .neural-corners{ position:absolute; inset:0; pointer-events:none; }
+  .neural-corners span{
+    position:absolute; font-family: var(--font-mono); font-size: 11px; line-height:1;
+    color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; opacity:.72;
+  }
+  .neural-corners .tl{ top:14px; left:16px; }
+  .neural-corners .tr{ top:14px; right:16px; color: var(--accent); display:flex; align-items:center; gap:6px; }
+  .neural-corners .tr::before{ content:""; width:6px; height:6px; border-radius:50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: neural-pulse 1.6s ease-in-out infinite; }
+  .neural-corners .bl{ bottom:14px; left:16px; }
+  .neural-corners .br{ bottom:14px; right:16px; }
+  @keyframes neural-pulse{ 0%,100%{ opacity:.5; transform: scale(.85);} 50%{ opacity:1; transform: scale(1.15);} }
+
+  .neural-hint{
+    position:absolute; top:14px; left:50%; transform: translateX(-50%);
+    display:inline-flex; align-items:center; gap:8px; pointer-events:none;
+    font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); padding:5px 11px; border:1px solid var(--border); border-radius: 999px;
+    background: oklch(18% 0.008 250 / .55); backdrop-filter: blur(4px);
+    opacity:0; transition: opacity .5s var(--ease);
+  }
+  .neural-hint.show{ opacity:.9; }
+  .neural-hint kbd{
+    font-family: var(--font-mono); font-size: 10px; color: var(--fg);
+    border:1px solid var(--border); border-radius:4px; padding:1px 5px; background: var(--bg);
+  }
+
+  .neural-meta{
+    display:grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--border); border-top:none; border-radius: 0 0 var(--radius-md) var(--radius-md);
+    overflow:hidden;
+  }
+  .neural-meta .cell{ background: var(--surface); padding:14px 16px; transition: background var(--motion-fast) var(--ease); }
+  .neural-meta .cell:hover{ background: oklch(22% 0.010 250); }
+  .neural-meta .k{ font-family: var(--font-mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color: var(--muted); }
+  .neural-meta .v{ font-family: var(--font-mono); font-size:15px; color: var(--fg); margin-top:4px; font-variant-numeric: tabular-nums; }
+  .neural-meta .v .pulse{ color: var(--accent); }
+  .neural-foot{ display:flex; justify-content:center; margin-top: 22px; }
+  @media (max-width: 620px){
+    .neural-meta{ grid-template-columns: repeat(2, 1fr); }
+    .neural-canvas-wrap{ height: clamp(320px, 72vw, 460px); }
+    .neural-hint{ font-size:9.5px; padding:4px 9px; }
+  }
+
+  /* ---------- Magnetic buttons ---------- */
+  .btn, .nav-cta, .term-run{ will-change: transform; transition: transform var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease), box-shadow var(--motion-fast) var(--ease); }
+  .btn-primary.magnetic-active{ box-shadow: 0 10px 30px rgba(55,214,143,.18); }
+
+  /* ---------- Card hover sheen ---------- */
+  .project{ position:relative; overflow:hidden; }
+  .project .sheen{
+    position:absolute; top:0; left:-60%; width:50%; height:100%;
+    background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,.05) 45%, rgba(255,255,255,.10) 50%, rgba(255,255,255,.05) 55%, transparent 100%);
+    transform: skewX(-18deg); pointer-events:none; opacity:0; z-index:1;
+  }
+  .project:hover .sheen{ animation: sheen-sweep .9s var(--ease) forwards; }
+  @keyframes sheen-sweep{ from{ left:-60%; opacity:0; } 20%{ opacity:1; } to{ left:140%; opacity:0; } }
+  .project > *{ position:relative; z-index:2; }
+
+  /* ---------- Nav link animated underline ---------- */
+  .nav-links a{ position:relative; }
+  .nav-links a:not(.nav-cta)::after{
+    content:""; position:absolute; left:0; right:0; bottom:-4px; height:1px;
+    background: var(--accent); transform: scaleX(0); transform-origin: left center;
+    transition: transform var(--motion-base) var(--ease);
+  }
+  .nav-links a:not(.nav-cta):hover::after,
+  .nav-links a:not(.nav-cta).active::after{ transform: scaleX(1); }
+  .nav-links a:not(.nav-cta).active{ color: var(--fg); }
+
+  /* ---------- Stagger reveal helpers ---------- */
+  .stagger > *{ opacity:0; transform: perspective(1200px) translate3d(0, 48px, -40px) rotateX(-8deg); }
+  .reveal.in.stagger > *,
+  .stagger.is-visible > *{ animation: stagger-in 1s var(--ease-out-expo) forwards; }
+  .reveal.in.stagger > *:nth-child(1),  .stagger.is-visible > *:nth-child(1){ animation-delay:.05s; }
+  .reveal.in.stagger > *:nth-child(2),  .stagger.is-visible > *:nth-child(2){ animation-delay:.13s; }
+  .reveal.in.stagger > *:nth-child(3),  .stagger.is-visible > *:nth-child(3){ animation-delay:.21s; }
+  .reveal.in.stagger > *:nth-child(4),  .stagger.is-visible > *:nth-child(4){ animation-delay:.29s; }
+  .reveal.in.stagger > *:nth-child(5),  .stagger.is-visible > *:nth-child(5){ animation-delay:.37s; }
+  .reveal.in.stagger > *:nth-child(6),  .stagger.is-visible > *:nth-child(6){ animation-delay:.45s; }
+  .reveal.in.stagger > *:nth-child(7),  .stagger.is-visible > *:nth-child(7){ animation-delay:.53s; }
+  .reveal.in.stagger > *:nth-child(8),  .stagger.is-visible > *:nth-child(8){ animation-delay:.61s; }
+  .reveal.in.stagger > *:nth-child(9),  .stagger.is-visible > *:nth-child(9){ animation-delay:.69s; }
+  .reveal.in.stagger > *:nth-child(10), .stagger.is-visible > *:nth-child(10){ animation-delay:.77s; }
+  .reveal.in.stagger > *:nth-child(11), .stagger.is-visible > *:nth-child(11){ animation-delay:.85s; }
+  .reveal.in.stagger > *:nth-child(12), .stagger.is-visible > *:nth-child(12){ animation-delay:.93s; }
+  @keyframes stagger-in{ to{ opacity:1; transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg); } }
+
+  /* ---------- Hero scroll parallax layers ---------- */
+  .hero-parallax{ will-change: transform; }
+
+  @media (prefers-reduced-motion: reduce){
+    .stagger > *{ opacity:1 !important; transform:none !important; animation:none !important; }
+    .project .sheen{ display:none; }
+    .neural-corners .tr{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<a href="#main" class="vh">Skip to content</a>
+<div id="root"></div>
+<div id="od-error" role="alert" aria-live="assertive"></div>
+<script>
+  // Surface any boot/transform/runtime failure visibly instead of failing silently.
+  (function(){
+    var box = document.getElementById("od-error");
+    function show(msg){
+      if(!box) return;
+      try{
+        box.innerHTML = "<b>App failed to start.</b>\n\n" + String(msg).substring(0, 1200);
+        box.className = "show";
+      }catch(e){}
+    }
+    window.addEventListener("error", function(e){ show((e && (e.message || e.error && e.error.stack)) || (e && e.message) || String(e)); });
+    window.addEventListener("unhandledrejection", function(e){ show("Promise rejection: " + ((e && e.reason && (e.reason.stack || e.reason.message)) || (e && e.reason) || String(e))); });
+    window.__odShowError = show;
+    // safety: if React hasn't painted anything after 4s, say so.
+    setTimeout(function(){
+      var r = document.getElementById("root");
+      if(r && r.children.length === 0){ show("React did not mount. The #root element is empty after 4 seconds."); }
+    }, 4000);
+  })();
+</script>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ===================== EXTERNAL LINK HELPER =====================
+ * Opens a URL in a new tab. In sandboxed previews that block popups,
+ * we give visible feedback (and copy the URL) so the click is never silent. */
+function openExt(url){
+  let win = null;
+  try { win = window.open(url, "_blank", "noopener,noreferrer"); } catch(e){}
+  if (win) { try { win.focus(); } catch(e){} return; }
+  // Popup blocked (common in sandboxed previews). Show a toast with the URL.
+  // Clipboard copy is best-effort: the iframe permissions policy often
+  // rejects it, and an unhandled rejection crashes the React dev tree — so we
+  // attach .then/.catch and never let it propagate.
+  const existing = document.querySelector(".ext-toast");
+  if (existing) existing.remove();
+  const t = document.createElement("div");
+  t.className = "ext-toast";
+  t.setAttribute("role", "status");
+  t.innerHTML = '<b>Opening in a new tab…</b> <span class="ext-copy">if nothing happens, copy this URL:</span><span class="ext-url">' + url + '</span>';
+  document.body.appendChild(t);
+  requestAnimationFrame(()=> t.classList.add("show"));
+  setTimeout(()=>{ t.classList.remove("show"); setTimeout(()=> t.remove(), 300); }, 5200);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      const p = navigator.clipboard.writeText(url);
+      if (p && typeof p.then === "function") {
+        p.then(
+          () => { const s = t.querySelector(".ext-copy"); if (s) s.textContent = "URL copied to clipboard:"; },
+          () => {} // blocked — keep the default "copy this URL" text
+        ).catch(()=>{});
+      }
+    }
+  } catch(e){}
+}
+
+/* ===================== DATA ===================== */
+const PROFILE = {
+  name: "Omar Jebbari",
+  role: "Big Data & AI Engineer",
+  oneLiner: "I turn raw, chaotic data into pipelines, models, and AI agents that ship to production.",
+  location: "Morocco",
+  email: "jebbariomar1@gmail.com",
+  github: "https://github.com/OmarJebbari",
+  linkedin: "https://www.linkedin.com/in/omar-jebbari-00b30b269/",
+};
+
+const PROJECTS = [
+  {
+    name: "Reddit-Airflow-ETL-pipeline",
+    desc: "Containerized ETL pipeline using Apache Airflow to extract, transform, and load Reddit data. A custom Python scraper handles API rate limits; architected for AWS cloud integration.",
+    tags: ["Python", "Airflow", "Docker", "ETL", "AWS"],
+    cat: "data",
+    url: "https://github.com/OmarJebbari/Reddit-Airflow-ETL-pipeline",
+  },
+  {
+    name: "Sentinel.ai — NIDS",
+    desc: "Advanced network intrusion detection system powered by machine learning, trained and evaluated on the UNSW-NB15 dataset.",
+    tags: ["Python", "ML", "Scikit-learn", "UNSW-NB15"],
+    cat: "ml",
+    url: "https://github.com/OmarJebbari/Sentinel.ai---NIDS-Network-Intrusion-Analysis",
+  },
+  {
+    name: "Heart-Disease Prediction",
+    desc: "Ensemble ML pipeline comparing Random Forest, XGBoost, LightGBM and Gradient Boosting, tuned for ROC-AUC on the Kaggle heart-disease dataset.",
+    tags: ["Python", "XGBoost", "LightGBM", "Ensemble"],
+    cat: "ml",
+    url: "https://github.com/OmarJebbari/heart-disease-prediction-kaggle",
+  },
+  {
+    name: "NeonCharts Trading Platform",
+    desc: "A trading platform interface with real-time charting — frontend built for fast, data-dense market visualization.",
+    tags: ["TypeScript", "Charts", "Trading"],
+    cat: "data",
+    url: "https://github.com/OmarJebbari/NeonCharts-Traiding-Platform",
+  },
+  {
+    name: "crypto-bigdata-project",
+    desc: "Big-data exploration of cryptocurrency markets — ingesting and analyzing market data at scale.",
+    tags: ["Python", "Big Data", "Crypto"],
+    cat: "data",
+    url: "https://github.com/OmarJebbari/crypto-bigdata-project",
+  },
+  {
+    name: "linux-server-provisioning",
+    desc: "Shell scripts for automated Linux server provisioning and hardening — repeatable, idempotent infrastructure setup.",
+    tags: ["Shell", "Linux", "DevOps"],
+    cat: "infra",
+    url: "https://github.com/OmarJebbari/linux-server-provisioning",
+  },
+];
+
+const CATS = [
+  { id: "all", label: "All" },
+  { id: "data", label: "Data Eng" },
+  { id: "ml", label: "ML / AI" },
+  { id: "infra", label: "Infra" },
+];
+
+const PRIVATE = [
+  "UK-Regs Pipeline",
+  "Crypto Price Prediction",
+  "real-network-traffic",
+];
+
+const CERTS = [
+  { date: "May 2026", title: "Supervised ML: Regression & Classification", org: "DeepLearning.AI", active:true },
+  { date: "Mar 2026", title: "Hands-on Intro to Linux Commands & Shell Scripting", org: "IBM", active:true },
+  { date: "Feb 2026", title: "Databases and SQL for Data Science with Python", org: "IBM", active:true },
+  { date: "Nov 2025", title: "Python Project for Data Engineering", org: "IBM", active:true },
+  { date: "Nov 2025", title: "Python for Data Science, AI & Development", org: "IBM", active:true },
+  { date: "Nov 2025", title: "Introduction to Relational Databases (RDBMS)", org: "IBM", active:true },
+  { date: "Oct 2025", title: "Introduction to Data Engineering", org: "IBM", active:true },
+  { date: "Sep 2025", title: "HackerRank Python (Basic) Certificate", org: "HackerRank", active:true },
+];
+
+const EDUCATION = [
+  { date: "2025 — Present", title: "BDIA Engineering — 2nd Year", org: "ENSA Tétouan", active:true },
+  { date: "In Progress", title: "IBM Data Engineering Professional Certificate", org: "IBM", active:true },
+];
+
+const SKILLS = {
+  "Data Engineering": ["Python", "SQL", "Pandas", "Airflow", "dbt", "ETL Pipelines"],
+  "Machine Learning": ["Scikit-learn", "XGBoost", "LightGBM", "Regression", "Classification"],
+  "AI Engineering": ["LLMs", "VLMs", "AI Agents", "RAG", "ReAct", "Prompt Eng."],
+  "Deep Learning & Infra": ["PyTorch", "TensorFlow", "Docker", "Linux", "AWS"],
+};
+
+const STATS = [
+  { num: 9, suffix: "+", lab: "Public Repositories" },
+  { num: 8, suffix: "", lab: "Certifications" },
+  { num: 3, suffix: "", lab: "Active Private Systems" },
+  { num: 2, suffix: "nd", lab: "Year @ ENSA Tétouan", static: true },
+];
+
+/* ===================== ICONS ===================== */
+const Ico = {
+  arrow: (p) => (<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>),
+  ext: (p) => (<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>),
+  gh: (p) => (<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>),
+  in: (p) => (<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" {...p}><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.22.79 24 1.77 24h20.45c.98 0 1.78-.78 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>),
+  mail: (p) => (<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>),
+  lock: (p) => (<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>),
+  chess: (p) => (<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...p}><path d="M8 2h8l-1 3h-6z"/><path d="M9 5h6v3H9z"/><path d="M10 8h4l1 4H9z"/><path d="M8 12h8l1 4H7z"/><path d="M6 16h12v4H6z"/></svg>),
+};
+
+const NAV = [
+  { id: "work", label: "Work" },
+  { id: "credentials", label: "Credentials" },
+  { id: "about", label: "About" },
+  { id: "neural", label: "Neural" },
+  { id: "terminal", label: "Terminal" },
+];
+
+const ROLES = [
+  "Big Data & AI Engineer",
+  "Data Pipeline Builder",
+  "ML & DL Practitioner",
+  "LLM / RAG Engineer",
+  "AI Systems Developer",
+];
+
+/* ===================== HOOKS ===================== */
+function useTypewriter(words, { typeSpeed = 75, deleteSpeed = 38, pause = 1500 } = {}) {
+  const [text, setText] = useState("");
+  const [idx, setIdx] = useState(0);
+  const [del, setDel] = useState(false);
+  const reduce = useRef(null);
+  if (reduce.current === null) reduce.current = (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(() => {
+    if (reduce.current) { setText(words[0]); return; }
+    const word = words[idx % words.length];
+    let t;
+    if (!del) {
+      if (text.length < word.length) t = setTimeout(() => setText(word.slice(0, text.length + 1)), typeSpeed);
+      else t = setTimeout(() => setDel(true), pause);
+    } else {
+      if (text.length > 0) t = setTimeout(() => setText(word.slice(0, text.length - 1)), deleteSpeed);
+      else { setDel(false); setIdx(idx + 1); }
+    }
+    return () => clearTimeout(t);
+  }, [text, del, idx, words, typeSpeed, deleteSpeed, pause]);
+  return text;
+}
+
+function useCountUp(target, run, dur = 1300) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!run) return;
+    const r = (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (r) { setN(target); return; }
+    let raf, start;
+    const step = (ts) => {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setN(Math.round(eased * target));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [run, target, dur]);
+  return n;
+}
+
+function useInView(opts = { threshold: 0.3 }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!("IntersectionObserver" in window)) { setSeen(true); return; }
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) { setSeen(true); io.unobserve(e.target); } });
+    }, opts);
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, seen];
+}
+
+function useTilt(max = 4) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const onMove = (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `perspective(900px) rotateX(${(-py * max).toFixed(2)}deg) rotateY(${(px * max).toFixed(2)}deg)`;
+    };
+    const onLeave = () => { el.style.transform = ""; };
+    el.addEventListener("mousemove", onMove);
+    el.addEventListener("mouseleave", onLeave);
+    return () => { el.removeEventListener("mousemove", onMove); el.removeEventListener("mouseleave", onLeave); };
+  }, [max]);
+  return ref;
+}
+
+/* magnetic button — gently pulls toward the cursor on hover */
+function useMagnetic(strength = 0.3) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let raf;
+    let tx=0, ty=0, cx=0, cy=0;
+    const onMove = (e) => {
+      const r = el.getBoundingClientRect();
+      tx = (e.clientX - (r.left + r.width/2)) * strength;
+      ty = (e.clientY - (r.top + r.height/2)) * strength;
+    };
+    const onLeave = () => { tx = 0; ty = 0; };
+    const loop = () => {
+      cx += (tx - cx) * 0.18;
+      cy += (ty - cy) * 0.18;
+      el.style.transform = `translate(${cx.toFixed(2)}px, ${cy.toFixed(2)}px)`;
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    el.classList.add("magnetic-active");
+    el.addEventListener("mousemove", onMove);
+    el.addEventListener("mouseleave", onLeave);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+      el.style.transform = "";
+    };
+  }, [strength]);
+  return ref;
+}
+
+/* Subtle scroll-driven parallax. factor controls speed/direction vs scroll. */
+function useScrollParallax(factor = 0.12) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = null;
+    const update = () => {
+      raf = null;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      // -1..1 progress of element center through the viewport
+      const progress = (r.top + r.height / 2 - vh / 2) / vh;
+      el.style.transform = `translate3d(0, ${(progress * factor * 100).toFixed(2)}px, 0)`;
+    };
+    const onScroll = () => { if (raf == null) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      el.style.transform = "";
+    };
+  }, [factor]);
+  return ref;
+}
+
+/* ===================== THREE.JS HERO NETWORK ===================== */
+function HeroCanvas() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof THREE === "undefined") return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let w = el.clientWidth, h = el.clientHeight;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, w/h, 0.1, 100);
+    camera.position.z = 30;
+
+    const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+    renderer.setClearColor(0x000000, 0);
+    el.appendChild(renderer.domElement);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // node count scales with width (mobile perf)
+    const isSmall = w < 700;
+    const COUNT = isSmall ? 46 : 78;
+    const RADIUS = 17;
+
+    const positions = new Float32Array(COUNT*3);
+    const nodes = [];
+    for (let i=0;i<COUNT;i++){
+      // distribute in a sphere
+      const u = Math.random(), v = Math.random();
+      const theta = 2*Math.PI*u, phi = Math.acos(2*v-1);
+      const r = RADIUS * Math.cbrt(Math.random());
+      const x = r*Math.sin(phi)*Math.cos(theta);
+      const y = r*Math.sin(phi)*Math.sin(theta);
+      const z = r*Math.cos(phi);
+      positions[i*3]=x; positions[i*3+1]=y; positions[i*3+2]=z;
+      nodes.push({x,y,z});
+    }
+
+    // edges: connect each node to a few nearest
+    const edgeSet = [];
+    const edgePos = [];
+    for (let i=0;i<COUNT;i++){
+      const dists = [];
+      for (let j=0;j<COUNT;j++){
+        if (i===j) continue;
+        const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y, dz=nodes[i].z-nodes[j].z;
+        dists.push({j, d: dx*dx+dy*dy+dz*dz});
+      }
+      dists.sort((a,b)=>a.d-b.d);
+      const k = isSmall ? 2 : 3;
+      for (let m=0;m<k;m++){
+        const j = dists[m].j;
+        const key = i<j ? i+"-"+j : j+"-"+i;
+        if (edgeSet.indexOf(key) === -1){
+          edgeSet.push(key);
+          edgePos.push(nodes[i].x,nodes[i].y,nodes[i].z, nodes[j].x,nodes[j].y,nodes[j].z);
+        }
+      }
+    }
+
+    // edges geometry
+    const edgeGeo = new THREE.BufferGeometry();
+    edgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(edgePos, 3));
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x2a3340, transparent:true, opacity:0.55 });
+    const lines = new THREE.LineSegments(edgeGeo, edgeMat);
+    group.add(lines);
+
+    // nodes: two layers — base muted + a few accent
+    const nodeGeo = new THREE.BufferGeometry();
+    nodeGeo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    const nodeMat = new THREE.PointsMaterial({
+      size: isSmall ? 0.22 : 0.26, color: 0x9aa7b5, transparent:true, opacity:0.85,
+      sizeAttenuation:true, depthWrite:false
+    });
+    const points = new THREE.Points(nodeGeo, nodeMat);
+    group.add(points);
+
+    // accent nodes (emerald) — "live data"
+    const accentCount = isSmall ? 5 : 8;
+    const accentIdx = new Set();
+    while (accentIdx.size < accentCount) accentIdx.add(Math.floor(Math.random()*COUNT));
+    const accentPos = [];
+    accentIdx.forEach(i => accentPos.push(positions[i*3],positions[i*3+1],positions[i*3+2]));
+    const aGeo = new THREE.BufferGeometry();
+    aGeo.setAttribute("position", new THREE.Float32BufferAttribute(accentPos,3));
+    const aMat = new THREE.PointsMaterial({ size: isSmall?0.5:0.62, color: 0x37d68f, transparent:true, opacity:0.95, sizeAttenuation:true, depthWrite:false });
+    const aPoints = new THREE.Points(aGeo, aMat);
+    group.add(aPoints);
+
+    // mouse parallax
+    let mx=0,my=0, tx=0,ty=0;
+    const onMove = (e)=>{
+      mx = (e.clientX / window.innerWidth - 0.5);
+      my = (e.clientY / window.innerHeight - 0.5);
+    };
+    window.addEventListener("mousemove", onMove, { passive:true });
+
+    // resize
+    const onResize = ()=>{
+      w = el.clientWidth; h = el.clientHeight;
+      camera.aspect = w/h; camera.updateProjectionMatrix();
+      renderer.setSize(w,h);
+    };
+    window.addEventListener("resize", onResize);
+
+    let raf, t=0;
+    const tick = ()=>{
+      t += 0.016;
+      if (!reduce){
+        group.rotation.y += 0.0016;
+        group.rotation.x = Math.sin(t*0.08)*0.06;
+        // ease parallax
+        tx += (my*6 - tx)*0.04;
+        ty += (mx*6 - ty)*0.04;
+        camera.position.x = ty;
+        camera.position.y = -tx;
+        camera.lookAt(0,0,0);
+        // pulse accent nodes
+        aMat.size = (isSmall?0.5:0.62) + Math.sin(t*1.6)*0.06;
+      }
+      renderer.render(scene,camera);
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+
+    return ()=>{
+      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("resize", onResize);
+      renderer.dispose();
+      edgeGeo.dispose(); nodeGeo.dispose(); aGeo.dispose();
+      edgeMat.dispose(); nodeMat.dispose(); aMat.dispose();
+      if (renderer.domElement && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return <div className="hero-canvas" ref={ref} aria-hidden="true"></div>;
+}
+
+/* ===================== THREE.JS NEURAL NETWORK ===================== */
+function NeuralCanvas({ onStats }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof THREE === "undefined") return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let w = el.clientWidth, h = el.clientHeight;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(50, w/h, 0.1, 200);
+    camera.position.set(0, 0, 26);
+
+    const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(w, h);
+    renderer.setClearColor(0x000000, 0);
+    el.appendChild(renderer.domElement);
+
+    const group = new THREE.Group();
+    scene.add(group);
+    const isSmall = w < 620;
+
+    // layer topology — input → hidden → hidden → output
+    const layers = isSmall ? [4, 6, 6, 3] : [5, 8, 8, 3];
+    const spread = isSmall ? 7.5 : 11;
+    const ySpacing = isSmall ? 1.5 : 1.7;
+
+    // radial glow sprite (additive halos for pulses + hovered node)
+    const makeGlow = () => {
+      const c = document.createElement("canvas"); c.width = c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32,32,0, 32,32,32);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.25, "rgba(110,240,176,0.65)");
+      g.addColorStop(1, "rgba(110,240,176,0)");
+      ctx.fillStyle = g; ctx.fillRect(0,0,64,64);
+      return new THREE.CanvasTexture(c);
+    };
+    const glowTex = makeGlow();
+
+    // place nodes
+    const nodeMeshes = [];
+    const layerNodes = [];
+    const nodeGeo = new THREE.SphereGeometry(isSmall ? 0.17 : 0.21, 16, 16);
+    layers.forEach((count, li) => {
+      const arr = [];
+      const x = (li - (layers.length-1)/2) * (spread / (layers.length-1));
+      for (let i=0;i<count;i++){
+        const y = (i - (count-1)/2) * ySpacing;
+        const z = (Math.random()-0.5) * (isSmall ? 1.2 : 2.2);
+        const isEdge = (li === 0 || li === layers.length-1);
+        const baseOpacity = isEdge ? 0.95 : 0.78;
+        const mat = new THREE.MeshBasicMaterial({
+          color: isEdge ? 0x37d68f : 0x9aa7b5, transparent:true, opacity: baseOpacity
+        });
+        const m = new THREE.Mesh(nodeGeo, mat);
+        m.position.set(x, y, z);
+        group.add(m);
+        const node = { x, y, z, mesh:m, layer:li, idx:i, baseOpacity, baseHex: isEdge ? 0x37d68f : 0x9aa7b5, edges:[] };
+        arr.push(node);
+        nodeMeshes.push(node);
+      }
+      layerNodes.push(arr);
+    });
+
+    // edges: connect every node in layer L to every node in L+1
+    const edgeList = [];
+    const edgePos = [];
+    for (let li=0; li<layers.length-1; li++){
+      for (const a of layerNodes[li]){
+        for (const b of layerNodes[li+1]){
+          edgePos.push(a.x,a.y,a.z, b.x,b.y,b.z);
+          const edge = { a, b };
+          edgeList.push(edge);
+          a.edges.push(edge); b.edges.push(edge);
+        }
+      }
+    }
+    const edgeGeo = new THREE.BufferGeometry();
+    edgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(edgePos, 3));
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x33415c, transparent:true, opacity:0.30 });
+    const lines = new THREE.LineSegments(edgeGeo, edgeMat);
+    group.add(lines);
+
+    // highlight edges (rebuilt on hover change) for the hovered node's connections
+    const hlGeo = new THREE.BufferGeometry();
+    hlGeo.setAttribute("position", new THREE.Float32BufferAttribute(new Float32Array(0), 3));
+    const hlMat = new THREE.LineBasicMaterial({ color: 0x6ef0b0, transparent:true, opacity:0.85 });
+    const hlLines = new THREE.LineSegments(hlGeo, hlMat);
+    hlLines.visible = false;
+    group.add(hlLines);
+
+    // hovered-node halo sprite
+    const hoverHaloMat = new THREE.SpriteMaterial({ map: glowTex, color:0xffffff, transparent:true, opacity:0, blending: THREE.AdditiveBlending, depthWrite:false });
+    const hoverHalo = new THREE.Sprite(hoverHaloMat);
+    hoverHalo.scale.set(1.4,1.4,1.4); hoverHalo.visible=false; group.add(hoverHalo);
+
+    // pulse pool — bright core + additive halo that travel edge→edge along a path
+    const pulseGeo = new THREE.SphereGeometry(isSmall ? 0.14 : 0.17, 10, 10);
+    const POOL = isSmall ? 6 : 12;
+    const pulses = [];
+    for (let i=0;i<POOL;i++){
+      const coreMat = new THREE.MeshBasicMaterial({ color: 0x6ef0b0, transparent:true, opacity:0 });
+      const core = new THREE.Mesh(pulseGeo, coreMat);
+      core.visible = false; group.add(core);
+      const haloMat = new THREE.SpriteMaterial({ map: glowTex, color:0xffffff, transparent:true, opacity:0, blending: THREE.AdditiveBlending, depthWrite:false });
+      const halo = new THREE.Sprite(haloMat);
+      halo.scale.set(1.1,1.1,1.1); halo.visible=false; group.add(halo);
+      pulses.push({ core, coreMat, halo, haloMat, path:null, seg:0, p:0, speed:0, alive:false });
+    }
+
+    const spawnFromInput = (speedBoost = 1) => {
+      const free = pulses.find(p=>!p.alive);
+      if (!free) return;
+      const path = [layerNodes[0][Math.floor(Math.random()*layerNodes[0].length)]];
+      for (let li=1; li<layers.length; li++){
+        path.push(layerNodes[li][Math.floor(Math.random()*layerNodes[li].length)]);
+      }
+      free.path = path; free.seg = 0; free.p = 0;
+      free.speed = (0.018 + Math.random()*0.02) * speedBoost;
+      free.alive = true;
+      free.core.visible = true; free.halo.visible = true;
+      free.coreMat.opacity = 1; free.haloMat.opacity = 0.9;
+      path[0].mesh.material.color.setHex(0x6ef0b0);
+      path[0].mesh.material.opacity = 1;
+    };
+
+    const fireBurst = () => {
+      const n = isSmall ? 2 : 3;
+      for (let k=0;k<n;k++) spawnFromInput(1.5);
+    };
+
+    // ---------- interaction state ----------
+    let cursorX = -9999, cursorY = -9999, isOver = false;
+    let dragging = false, lastPX = 0, lastPY = 0, dragDist = 0;
+    let idle = 999; // frames since last interaction; auto-rotate when > 90
+    let hoverNode = null;
+    let inferences = 0;
+
+    const setHover = (node) => {
+      if (hoverNode === node) return;
+      hoverNode = node;
+      if (!node){ hlLines.visible = false; hoverHalo.visible = false; return; }
+      const pos = [];
+      for (const e of node.edges) pos.push(e.a.x,e.a.y,e.a.z, e.b.x,e.b.y,e.b.z);
+      hlGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      hlGeo.computeBoundingSphere();
+      hlLines.visible = true;
+      hoverHalo.visible = true;
+    };
+
+    const onPointerDown = (e) => {
+      dragging = true; el.classList.add("grabbing");
+      lastPX = e.clientX; lastPY = e.clientY; dragDist = 0; idle = 0;
+      try { el.setPointerCapture(e.pointerId); } catch(_){}
+    };
+    const onPointerMove = (e) => {
+      const r = el.getBoundingClientRect();
+      cursorX = e.clientX - r.left; cursorY = e.clientY - r.top; isOver = true;
+      if (dragging){
+        const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+        group.rotation.y += dx * 0.01;
+        group.rotation.x += dy * 0.01;
+        group.rotation.x = Math.max(-1.15, Math.min(1.15, group.rotation.x));
+        lastPX = e.clientX; lastPY = e.clientY;
+        dragDist += Math.abs(dx) + Math.abs(dy);
+        idle = 0;
+      }
+    };
+    const onPointerUp = (e) => {
+      if (dragging){
+        dragging = false; el.classList.remove("grabbing");
+        try { el.releasePointerCapture(e.pointerId); } catch(_){}
+        if (dragDist < 6) fireBurst(); // a click, not a drag → fire
+        idle = 0;
+      }
+    };
+    const onPointerLeave = () => { isOver = false; cursorX = -9999; cursorY = -9999; };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove, { passive:true });
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+    el.addEventListener("pointerleave", onPointerLeave);
+
+    const onResize = ()=>{
+      w = el.clientWidth; h = el.clientHeight;
+      camera.aspect = w/h; camera.updateProjectionMatrix();
+      renderer.setSize(w,h);
+    };
+    window.addEventListener("resize", onResize);
+
+    const tmpV = new THREE.Vector3();
+    let raf, t=0, frame=0;
+    let activeCount = 0;
+    let spawnTimer = 0;
+
+    const tick = ()=>{
+      t += 0.016; frame++;
+      const ambient = !reduce && idle > 90;
+
+      if (ambient){
+        group.rotation.y += 0.0016;
+        group.rotation.x = Math.sin(t*0.06)*0.04;
+      }
+      // subtle camera drift toward cursor when not dragging
+      if (!dragging){
+        const cx = isOver ? (cursorX / w - 0.5) : 0;
+        const cy = isOver ? (cursorY / h - 0.5) : 0;
+        camera.position.x += (cy * 2.4 - camera.position.x) * 0.04;
+        camera.position.y += (-cx * 2.4 - camera.position.y) * 0.04;
+        camera.lookAt(0,0,0);
+      }
+      if (!dragging) idle++;
+
+      // ambient pulse spawn
+      if (!reduce){
+        spawnTimer -= 1;
+        if (spawnTimer <= 0){ spawnFromInput(); spawnTimer = isSmall ? 40 : 28; }
+      }
+
+      // project nodes → find nearest to cursor
+      let best = null, bestD = 1e9;
+      for (const n of nodeMeshes){
+        tmpV.copy(n.mesh.position); group.localToWorld(tmpV); tmpV.project(camera);
+        const sx = (tmpV.x*0.5+0.5)*w, sy = (-tmpV.y*0.5+0.5)*h;
+        const d = Math.hypot(sx-cursorX, sy-cursorY);
+        if (isOver && d < bestD){ bestD = d; best = n; }
+      }
+      setHover(isOver && bestD < 75 ? best : null);
+
+      // node scale + halo for hover
+      for (const n of nodeMeshes){
+        const target = (n === hoverNode) ? 1.9 : 1;
+        const cur = n.mesh.scale.x + (target - n.mesh.scale.x) * 0.15;
+        n.mesh.scale.setScalar(cur);
+      }
+      if (hoverNode){
+        hoverHalo.position.copy(hoverNode.mesh.position);
+        const hs = 0.9 + Math.sin(t*4)*0.12;
+        hoverHalo.scale.set(hs,hs,hs);
+        hoverHaloMat.opacity = 0.55 + Math.sin(t*4)*0.15;
+      }
+
+      // advance pulses
+      activeCount = 0;
+      for (const p of pulses){
+        if (!p.alive) continue;
+        activeCount++;
+        p.p += p.speed;
+        const a = p.path[p.seg], b = p.path[p.seg+1];
+        if (a && b){
+          const pp = Math.min(p.p, 1);
+          const px = a.x + (b.x-a.x)*pp, py = a.y + (b.y-a.y)*pp, pz = a.z + (b.z-a.z)*pp;
+          p.core.position.set(px,py,pz); p.halo.position.set(px,py,pz);
+          const throb = 0.85 + Math.sin(t*8 + p.seg)*0.15;
+          p.coreMat.opacity = throb;
+          p.haloMat.opacity = throb * 0.7;
+          const hs = 0.9 + Math.sin(t*8 + p.seg)*0.18;
+          p.halo.scale.set(hs,hs,hs);
+        }
+        if (p.p >= 1){
+          p.p = 0; p.seg++;
+          if (p.seg >= p.path.length-1){
+            const end = p.path[p.path.length-1];
+            end.mesh.material.color.setHex(0x6ef0b0);
+            end.mesh.material.opacity = 1;
+            p.alive = false; p.core.visible = false; p.halo.visible = false;
+          } else {
+            const mid = p.path[p.seg];
+            mid.mesh.material.color.setHex(0x6ef0b0);
+            mid.mesh.material.opacity = 1;
+          }
+        }
+      }
+
+      // relax node tints/scale back toward base
+      if (frame % 3 === 0){
+        const base = new THREE.Color();
+        for (const n of nodeMeshes){
+          base.setHex(n.baseHex);
+          n.mesh.material.color.lerp(base, 0.06);
+          n.mesh.material.opacity += (n.baseOpacity - n.mesh.material.opacity)*0.08;
+        }
+      }
+
+      renderer.render(scene,camera);
+      if (onStats && frame % 10 === 0){
+        onStats({
+          active: activeCount,
+          inferences: inferences,
+          target: hoverNode ? `L${hoverNode.layer}·N${hoverNode.idx}` : "—"
+        });
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+
+    // expose counters for the burst handler
+    el.__fireBurst = () => { inferences++; fireBurst(); };
+
+    return ()=>{
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
+      el.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("resize", onResize);
+      renderer.dispose();
+      edgeGeo.dispose(); edgeMat.dispose();
+      nodeGeo.dispose(); pulseGeo.dispose(); hlGeo.dispose(); hlMat.dispose();
+      hoverHaloMat.dispose();
+      glowTex.dispose();
+      nodeMeshes.forEach(n=> n.mesh.material.dispose());
+      pulses.forEach(p=>{ p.coreMat.dispose(); p.haloMat.dispose(); });
+      if (renderer.domElement && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  return <div className="neural-canvas-wrap" ref={ref} aria-hidden="true" role="img" aria-label="Interactive 3D neural network. Drag to rotate, move to probe nodes, click to fire a forward pass."></div>;
+}
+
+/* ===================== NEURAL SECTION ===================== */
+function NeuralSection() {
+  const [stats, setStats] = useState({ active: 0, inferences: 0, target: "—" });
+  const stageRef = useRef(null);
+  const hintRef = useRef(null);
+  const parallaxRef = useScrollParallax(-0.05);
+
+  // show the interaction hint shortly after mount, hide it once the user interacts
+  useEffect(() => {
+    let showTimer = setTimeout(() => {
+      if (hintRef.current) hintRef.current.classList.add("show");
+    }, 900);
+    const onFirstTouch = () => {
+      if (hintRef.current) hintRef.current.classList.remove("show");
+      const wrap = stageRef.current && stageRef.current.querySelector(".neural-canvas-wrap");
+      if (wrap) wrap.removeEventListener("pointerdown", onFirstTouch);
+    };
+    const wrap = stageRef.current && stageRef.current.querySelector(".neural-canvas-wrap");
+    if (wrap) wrap.addEventListener("pointerdown", onFirstTouch);
+    return () => {
+      clearTimeout(showTimer);
+      if (wrap) wrap.removeEventListener("pointerdown", onFirstTouch);
+    };
+  }, []);
+
+  const fire = () => {
+    const wrap = stageRef.current && stageRef.current.querySelector(".neural-canvas-wrap");
+    if (wrap && wrap.__fireBurst) wrap.__fireBurst();
+  };
+
+  return (
+    <section className="section neural-section" id="neural" data-od-id="neural">
+      <div className="container">
+        <div className="section-head reveal stagger">
+          <span className="eyebrow"><span className="accent-eyebrow">//</span> forward pass</span>
+          <h2 className="section-title">A network, thinking.</h2>
+          <p className="lead">Every signal you see is a forward pass — input, hidden activations, output. A live metaphor for the deep-learning and LLM systems I build. Drag to rotate it, hover the nodes, click anywhere to fire one yourself.</p>
+        </div>
+        <div className="neural-stage reveal" ref={stageRef}>
+          <div className="neural-stage-inner" ref={parallaxRef}>
+            <NeuralCanvas onStats={setStats} />
+            <div className="neural-corners" aria-hidden="true">
+              <span className="tl">model: feedforward</span>
+              <span className="tr">live</span>
+              <span className="bl">cursor: {stats.target}</span>
+              <span className="br">render: webgl</span>
+            </div>
+          </div>
+          <div className="neural-hint" ref={hintRef} aria-hidden="true">
+            <span><kbd>drag</kbd> rotate</span>
+            <span><kbd>move</kbd> probe</span>
+            <span><kbd>click</kbd> fire</span>
+          </div>
+          <div className="neural-meta" data-od-id="neural-meta">
+            <div className="cell"><div className="k">layers</div><div className="v">4</div></div>
+            <div className="cell"><div className="k">params</div><div className="v">~ 220</div></div>
+            <div className="cell"><div className="k">signals</div><div className="v"><span className="pulse">{stats.active}</span> active</div></div>
+            <div className="cell"><div className="k">inferences</div><div className="v"><span className="pulse">{stats.inferences}</span> fired</div></div>
+          </div>
+        </div>
+        <div className="neural-foot reveal">
+          <button type="button" className="btn btn-ghost" onClick={fire} data-od-id="neural-fire">▶ Run a forward pass</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ===================== NAV ===================== */
+function Nav() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("");
+  useEffect(()=>{
+    const onScroll = ()=> setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive:true });
+    const ids = ["top"].concat(NAV.map(n=>n.id), ["contact"]);
+    const sections = ids.map(id=>document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{ if (en.isIntersecting) setActive(en.target.id); });
+    }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+    sections.forEach(s=> io.observe(s));
+    return ()=>{ window.removeEventListener("scroll", onScroll); io.disconnect(); };
+  },[]);
+  const close = ()=> setOpen(false);
+  return (
+    <header className={"nav"+(scrolled?" scrolled":"")} data-od-id="nav">
+      <div className="container nav-inner">
+        <a href="#top" className="brand" onClick={close} aria-label="Omar Jebbari — home">
+          <span className="dot" aria-hidden="true"></span>
+          <span>omar_jebbari<span style={{color:"var(--muted)"}}>.</span>dev</span>
+        </a>
+        <nav className={"nav-links"+(open?" open":"")} aria-label="Primary">
+          {NAV.map(n=>(
+            <a key={n.id} href={"#"+n.id} onClick={close} className={active===n.id?"active":""}>{n.label}</a>
+          ))}
+          <a className="nav-cta" href="#contact" onClick={close}>Get in touch</a>
+        </nav>
+        <button className="nav-toggle" aria-label="Toggle menu" aria-expanded={open} onClick={()=>setOpen(!open)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+  );
+}
+
+/* ===================== HERO ===================== */
+function Hero() {
+  const typed = useTypewriter(ROLES);
+  const mag = useMagnetic(0.28);
+  const titleRef = useRef(null);
+  const subRef = useRef(null);
+  useEffect(()=>{
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf;
+    const onScroll = ()=>{
+      raf = requestAnimationFrame(()=>{
+        const y = window.scrollY;
+        if (y > 900) return;
+        // only take over once the reveal animation has finished
+        if (y < 8) {
+          if (titleRef.current) titleRef.current.style.transform = "";
+          if (subRef.current){ subRef.current.style.transform = ""; subRef.current.style.opacity = ""; }
+          return;
+        }
+        if (titleRef.current){
+          titleRef.current.style.transform = `translateY(${(y*0.12).toFixed(1)}px)`;
+        }
+        if (subRef.current){
+          subRef.current.style.transform = `translateY(${(y*0.22).toFixed(1)}px)`;
+          subRef.current.style.opacity = Math.max(0, 1 - y/700).toFixed(2);
+        }
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive:true });
+    return ()=>{ window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  },[]);
+  return (
+    <section className="hero" id="top" data-od-id="hero">
+      <HeroCanvas />
+      <div className="hero-scrim" aria-hidden="true"></div>
+      <div className="container hero-inner">
+        <span className="hero-status reveal"><span className="pulse" aria-hidden="true"></span>Available for internships &amp; collaborations</span>
+        <h1 className="hero-title reveal hero-parallax" ref={titleRef}>
+          <span className="hero-frame">
+            <span className="hero-bracket tl" aria-hidden="true">┌</span>
+            <span className="hero-bracket tr" aria-hidden="true">┐</span>
+            <span className="hero-bracket bl" aria-hidden="true">└</span>
+            <span className="hero-bracket br" aria-hidden="true">┘</span>
+            <span className="ln">Omar Jebbari.</span>
+            <span className="ln" style={{color:"var(--muted)"}}>Engineering the</span>
+            <span className="ln" style={{color:"var(--muted)"}}>data layer behind AI.</span>
+          </span>
+        </h1>
+        <p className="hero-role reveal hero-parallax" ref={subRef}><span className="typed">{typed}</span><span className="caret" aria-hidden="true">▋</span></p>
+        <p className="hero-line reveal">{PROFILE.oneLiner}</p>
+        <div className="hero-actions reveal">
+          <a className="btn btn-primary" ref={mag} href="#work">View selected work <span className="arrow"><Ico.arrow/></span></a>
+          <a className="btn" href={PROFILE.github} target="_blank" rel="noopener noreferrer" onClick={(e)=>{ e.preventDefault(); openExt(PROFILE.github); }}><Ico.gh/> GitHub</a>
+        </div>
+        <div className="hero-meta reveal">
+          <span>Based in <b>{PROFILE.location}</b></span>
+          <span>BDIA @ <b>ENSA Tétouan</b></span>
+          <span>IBM <b>Data Engineering</b> track</span>
+        </div>
+      </div>
+      <div className="scroll-hint" aria-hidden="true">
+        <span>Scroll</span>
+        <span className="bar"></span>
+      </div>
+    </section>
+  );
+}
+
+/* ===================== STATS ===================== */
+function Stat({ s }) {
+  const [ref, seen] = useInView({ threshold: 0.4 });
+  const n = useCountUp(s.num, seen && !s.static);
+  return (
+    <div className="stat" ref={ref}>
+      <div className="num">{s.static ? s.num : n}<span className="unit">{s.suffix}</span></div>
+      <div className="lab">{s.lab}</div>
+    </div>
+  );
+}
+
+function Stats() {
+  return (
+    <div className="stat-strip" data-od-id="stats">
+      <div className="container">
+        <div className="stat-grid">
+          {STATS.map((s,i)=> <Stat key={i} s={s} />)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ===================== PROJECTS ===================== */
+function ProjectCard({ p, i }) {
+  const tilt = useTilt();
+  return (
+    <article className="project" ref={tilt} role="listitem" data-od-id={"project-"+(p.name.toLowerCase().replace(/[^a-z0-9]+/g,"-"))}>
+      <span className="sheen" aria-hidden="true"></span>
+      <div className="project-head">
+        <h3 className="project-name">{p.name}</h3>
+        <span className="project-idx mono">{String(i+1).padStart(2,"0")}</span>
+      </div>
+      <p className="project-desc">{p.desc}</p>
+      <div className="tags">
+        {p.tags.map(t=> <span className="tag" key={t}>{t}</span>)}
+      </div>
+      <a className="project-link project-link-row" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={"Open "+p.name+" on GitHub"} onClick={(e)=>{ e.preventDefault(); openExt(p.url); }}>
+        View on GitHub <span className="arrow"><Ico.ext/></span>
+      </a>
+    </article>
+  );
+}
+
+function Projects() {
+  const [filter, setFilter] = useState("all");
+  const [ping, setPing] = useState(0);
+  const gridRef = useRef(null);
+  const shown = filter === "all" ? PROJECTS : PROJECTS.filter(p => p.cat === filter);
+  const apply = (id) => {
+    setFilter(id);
+    setPing(p => p + 1);
+  };
+  
+  useEffect(() => {
+    if (ping > 0 && gridRef.current) {
+      // Re-apply the animation class because React re-render wiped it out
+      gridRef.current.classList.add("in");
+    }
+  }, [ping]);
+
+  return (
+    <section className="section" id="work" data-od-id="projects">
+      <div className="container">
+        <div className="section-head reveal stagger">
+          <span className="eyebrow"><span className="accent-eyebrow">//</span> selected work</span>
+          <h2 className="section-title">Pipelines &amp; models, shipped.</h2>
+          <p className="lead" style={{marginTop:16}}>A snapshot of open-source work across data engineering, machine learning, and infrastructure. Private production systems listed below.</p>
+        </div>
+
+        <div className="filters reveal" role="group" aria-label="Filter projects">
+          {CATS.map(c=>{
+            const count = c.id === "all" ? PROJECTS.length : PROJECTS.filter(p=>p.cat===c.id).length;
+            const on = filter === c.id;
+            return (
+              <button key={c.id} type="button" className="filter-btn" aria-pressed={on}
+                onClick={()=>apply(c.id)} data-od-id={"filter-"+c.id}>
+                {c.label}<span className="fc">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="projects-grid reveal stagger" style={shown.length < 3 ? { gridTemplateColumns: `repeat(${shown.length}, 1fr)` } : undefined} role="list" ref={gridRef}>
+          {shown.map((p,i)=> <ProjectCard key={filter+":"+p.name} p={p} i={i} />)}
+        </div>
+
+        <div className="reveal" style={{marginTop:36}}>
+          <span className="eyebrow">Private engagements</span>
+          <div className="private-list">
+            {PRIVATE.map(n=>(
+              <span className="private-chip" key={n}><Ico.lock/> {n} <span style={{opacity:.7}}>· private</span></span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ===================== CREDENTIALS ===================== */
+function Timeline({items}) {
+  return (
+    <div className="timeline reveal stagger">
+      {items.map((it,i)=>(
+        <div className={"tl-item"+(it.active?" active":"")} key={i}>
+          <div className="tl-date">{it.date}</div>
+          <div className="tl-title">{it.title}</div>
+          <div className="tl-org">{it.org}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Credentials() {
+  return (
+    <section className="section" id="credentials" data-od-id="credentials">
+      <div className="container">
+        <div className="section-head reveal stagger">
+          <span className="eyebrow"><span className="accent-eyebrow">//</span> credentials</span>
+          <h2 className="section-title">Certifications &amp; education.</h2>
+        </div>
+        <div className="dual">
+          <div className="reveal">
+            <span className="eyebrow" style={{display:"block",marginBottom:18}}>Certifications</span>
+            <Timeline items={CERTS} />
+          </div>
+          <div className="reveal">
+            <span className="eyebrow" style={{display:"block",marginBottom:18}}>Education</span>
+            <Timeline items={EDUCATION} />
+            <p className="lead" style={{marginTop:24, fontSize:"var(--text-sm)"}}>
+              Currently building foundations in software &amp; data engineering while progressing through the IBM Data Engineering Professional Certificate.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ===================== ABOUT ===================== */
+function About() {
+  return (
+    <section className="section" id="about" data-od-id="about">
+      <div className="container">
+        <div className="section-head reveal stagger">
+          <span className="eyebrow"><span className="accent-eyebrow">//</span> about</span>
+          <h2 className="section-title">A data engineer who likes the mess.</h2>
+        </div>
+        <div className="about-grid">
+          <div className="about-text reveal">
+            <p>I'm <b>Omar</b> — a first-year <b>BDIA engineering student at ENSA Tétouan</b> working at the intersection of <b>data engineering and applied AI</b>: the pipelines that move information, and the models and agents that make it useful.</p>
+            <p>On the data side I build <b>ETL/ELT pipelines, orchestrate with Airflow, and shape warehouses with SQL and dbt</b>. On the AI side I work across the whole stack — <b>classical ML, deep learning, and modern LLM systems</b>: retrieval-augmented generation (RAG), vision-language models (VLMs), and autonomous agents using ReAct-style reasoning.</p>
+            <p>I learn by shipping. Most of my repos are end-to-end — from raw extraction and API scraping, through transformation, to a trained and evaluated model or a deployed agent. I care about <b>reliability over novelty</b>: idempotent scripts, containerized workflows, and code that runs the same on my laptop as in production.</p>
+            <p>Off the keyboard, I'm a <b>competitive chess player</b>. I keep it as a side note, not a theme — but the same instinct applies: think in positions, plan moves ahead, and respect the endgame.</p>
+          </div>
+          <div className="skill-cluster reveal stagger" data-od-id="skills">
+            {Object.entries(SKILLS).map(([group, items])=>(
+              <div className="skill-cell" key={group}>
+                <h4>{group}</h4>
+                <ul>
+                  {items.map(s=> <li key={s}>{s}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ===================== TERMINAL EASTER EGG ===================== */
+const BANNER = [
+  " ███  █   █  ███  ████ ",
+  "█   █ ██ ██ █   █ █   █",
+  "█   █ █ █ █ █████ ████ ",
+  "█   █ █   █ █   █ █ █  ",
+  " ███  █   █ █   █ █   █",
+].join("\n");
+
+function Terminal() {
+  const initial = [
+    { t: BANNER, cls:"banner" },
+    { t: "// portfolio-os v1.0 — boot complete. type a command.", cls:"dim" },
+  ];
+  const [lines, setLines] = useState(initial);
+  const [val, setVal] = useState("");
+  const [hist, setHist] = useState([]);
+  const [hi, setHi] = useState(-1);
+  const bodyRef = useRef(null);
+  const inputRef = useRef(null);
+
+  useEffect(()=>{ if (bodyRef.current) bodyRef.current.scrollTop = bodyRef.current.scrollHeight; }, [lines]);
+
+  const push = (t, cls="") => setLines(l => l.concat({ t, cls }));
+
+  const CHESS = [
+    "r n b q k b n r",
+    "p p p p p p p p",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    ". . . . . . . .",
+    "P P P P P P P P",
+    "R N B Q K B N R",
+  ];
+
+  const run = useCallback((raw)=>{
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    push("guest@omar:~$ " + raw, "");
+    setHist(h => h.concat(raw));
+    setHi(-1);
+    switch(cmd){
+      case "help":
+        push("available commands:", "dim");
+        push("  whoami     — short bio", "dim");
+        push("  skills     — core stack", "dim");
+        push("  ai         — AI engineering focus", "dim");
+        push("  stack      — full stack by layer", "dim");
+        push("  projects   — count of repos", "dim");
+        push("  ls         — list files", "dim");
+        push("  chess      — a side note", "dim");
+        push("  contact    — how to reach me", "dim");
+        push("  clear      — wipe the screen", "dim");
+        break;
+      case "whoami":
+        push(PROFILE.name + " — " + PROFILE.role + " (" + PROFILE.location + ")", "ok");
+        push(PROFILE.oneLiner, "dim");
+        break;
+      case "skills":
+        Object.entries(SKILLS).forEach(([g, items])=>{
+          push(g + ": " + items.join(" · "), "dim");
+        });
+        break;
+      case "ai":
+        push("AI engineering:", "ok");
+        push("  LLMs · VLMs · AI Agents · RAG · ReAct · Prompt Engineering", "dim");
+        push("  + classical ML & deep learning (PyTorch / TensorFlow)", "dim");
+        break;
+      case "stack":
+        push("data   : Python · SQL · Pandas · Airflow · dbt", "dim");
+        push("ml/dl  : Scikit-learn · XGBoost · LightGBM · PyTorch", "dim");
+        push("ai     : LLMs · VLMs · Agents · RAG · ReAct", "dim");
+        push("infra  : Linux · Docker · AWS · Shell", "dim");
+        break;
+      case "projects":
+        push(PROJECTS.length + " public repos + " + PRIVATE.length + " private engagements", "ok");
+        break;
+      case "ls":
+        push("about.md   projects/   certs/   chess.fen   contact.vcf", "dim");
+        break;
+      case "cat about.md":
+        push(PROFILE.name + " — " + PROFILE.role, "ok");
+        push(PROFILE.oneLiner, "dim");
+        break;
+      case "chess":
+        push("competitive chess — side note, not the main thread.", "warn");
+        push("starting position (white to move):", "dim");
+        CHESS.forEach(r => push("  " + r, ""));
+        push("hint: try 'e4' next time you want a game.", "dim");
+        break;
+      case "e4":
+      case "nc3":
+      case "d4":
+        push("good move. but I only play over the board.", "ok");
+        break;
+      case "contact":
+        push(PROFILE.email, "ok");
+        push("github.com/OmarJebbari", "ok");
+        push("linkedin.com/in/omar-jebbari-00b30b269", "ok");
+        break;
+      case "sudo":
+        push("guest is not in the sudoers file. This incident will be reported.", "warn");
+        break;
+      case "clear":
+        setLines([]);
+        return;
+      default:
+        push("command not found: " + cmd + " — try 'help'", "warn");
+    }
+  }, []);
+
+  const submit = () => { run(val); setVal(""); };
+
+  const onKey = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      submit();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!hist.length) return;
+      const ni = hi < 0 ? hist.length - 1 : Math.max(0, hi - 1);
+      setHi(ni); setVal(hist[ni]);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (hi < 0) return;
+      const ni = hi + 1;
+      if (ni >= hist.length) { setHi(-1); setVal(""); }
+      else { setHi(ni); setVal(hist[ni]); }
+    }
+  };
+
+  return (
+    <section className="section" id="terminal" data-od-id="terminal">
+      <div className="container">
+        <div className="section-head reveal stagger">
+          <span className="eyebrow"><span className="accent-eyebrow">//</span> /dev/easter-egg</span>
+          <h2 className="section-title">An interactive terminal.</h2>
+          <p className="lead" style={{marginTop:16}}>A small personality touch. It's a real shell — type a command. <span style={{color:"var(--fg)"}}>↑/↓</span> to recall history.</p>
+        </div>
+        <div className="terminal-wrap" onClick={()=>{ if (inputRef.current) inputRef.current.focus(); }}>
+          <div className="term">
+            <div className="term-bar">
+              <span className="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>guest@omar — zsh</span>
+            </div>
+            <div className="term-body" ref={bodyRef}>
+              {lines.map((l,i)=> <div key={i} className={"term-line "+(l.cls||"")}>{l.t}</div>)}
+              <div className="term-input-row">
+                <span className="term-prompt">guest@omar:~$</span>
+                <input
+                  ref={inputRef}
+                  className="term-input"
+                  value={val}
+                  onChange={(e)=>setVal(e.target.value)}
+                  onKeyDown={onKey}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck="false"
+                  aria-label="Terminal command"
+                  placeholder="type 'help'"
+                />
+                <button type="button" className="term-run" onClick={submit} aria-label="Run command">run ›</button>
+              </div>
+            </div>
+          </div>
+          <p className="term-hint">Try <kbd>help</kbd>, <kbd>ai</kbd>, <kbd>stack</kbd>, <kbd>chess</kbd></p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ===================== CONTACT ===================== */
+function Contact() {
+  const mag = useMagnetic(0.25);
+  return (
+    <section className="section contact" id="contact" data-od-id="contact">
+      <div className="container">
+        <div className="contact-inner reveal">
+          <span className="eyebrow"><span className="accent-eyebrow">//</span> let's build</span>
+          <h2 className="contact-title">Got data that needs engineering?</h2>
+          <p className="contact-sub lead" style={{marginLeft:"auto",marginRight:"auto"}}>Internships, collaboration on data/ML/AI projects, or just a question — my inbox is open.</p>
+          <p className="contact-email"><Ico.mail/> <a href={"mailto:"+PROFILE.email} onClick={(e)=>{ e.preventDefault(); openExt("mailto:"+PROFILE.email); }}>{PROFILE.email}</a></p>
+          <div className="contact-actions">
+            <a className="btn btn-primary" ref={mag} href={"mailto:"+PROFILE.email} onClick={(e)=>{ e.preventDefault(); openExt("mailto:"+PROFILE.email); }}><Ico.mail/> Say hello</a>
+            <a className="btn" href={PROFILE.github} target="_blank" rel="noopener noreferrer" onClick={(e)=>{ e.preventDefault(); openExt(PROFILE.github); }}><Ico.gh/> GitHub</a>
+            <a className="btn" href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" onClick={(e)=>{ e.preventDefault(); openExt(PROFILE.linkedin); }}><Ico.in/> LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="footer" data-od-id="footer">
+      <div className="container">
+        <p className="ascii-pipe" aria-hidden="true">[ raw ] → [ extract ] → [ transform ] → [ model ] → [ ship ]</p>
+        <div className="footer-inner">
+          <span>© {new Date().getFullYear()} Omar Jebbari — built with intention.</span>
+        <div className="footer-links">
+          <a href={"mailto:"+PROFILE.email} onClick={(e)=>{ e.preventDefault(); openExt("mailto:"+PROFILE.email); }}>Email</a>
+          <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" onClick={(e)=>{ e.preventDefault(); openExt(PROFILE.github); }}>GitHub</a>
+          <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" onClick={(e)=>{ e.preventDefault(); openExt(PROFILE.linkedin); }}>LinkedIn</a>
+          <a href="#top">Back to top</a>
+        </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ===================== ASCII DIVIDER ===================== */
+function Rule({ label }) {
+  return (
+    <div className="ascii-rule-wrap" aria-hidden="true">
+      <p className="ascii-rule"><span className="lab">// {label}</span></p>
+    </div>
+  );
+}
+
+/* ===================== SCROLL PROGRESS ===================== */
+function ScrollProgress() {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      setP(max > 0 ? (h.scrollTop / max) * 100 : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, []);
+  return <div className="progress" style={{ transform: `scaleX(${p / 100})` }} aria-hidden="true" />;
+}
+
+/* ===================== STATUS BAR (ASCII vibe) ===================== */
+function StatusBar() {
+  const [section, setSection] = useState("top");
+  const [clock, setClock] = useState("");
+  useEffect(() => {
+    const labelOf = (id) => {
+      const map = { top: "~/hero", work: "~/projects", certs: "~/credentials", about: "~/about", terminal: "~/shell", contact: "~/contact" };
+      return map[id] || "~";
+    };
+    const ids = ["top"].concat(NAV.map(n=>n.id), ["contact"]);
+    const els = ids.map(id=>document.getElementById(id)).filter(Boolean);
+    let io;
+    if ("IntersectionObserver" in window) {
+      io = new IntersectionObserver((entries)=>{
+        entries.forEach(en=>{ if (en.isIntersecting) setSection(en.target.id); });
+      }, { rootMargin: "-45% 0px -50% 0px", threshold: 0 });
+      els.forEach(e => io.observe(e));
+    }
+    const tick = () => {
+      const d = new Date();
+      const pad = (x) => String(x).padStart(2, "0");
+      setClock(pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()));
+    };
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => { if (io) io.disconnect(); clearInterval(t); };
+  }, []);
+  return (
+    <div className="statusbar" aria-hidden="true">
+      <span className="seg"><span className="live"></span>NORMAL</span>
+      <span className="seg">§ <b>{section}</b></span>
+      <span className="mid">-- data · ml · ai --</span>
+      <span className="right">
+        <span className="seg">git:(<b>main</b>)</span>
+        <span className="seg">{clock}</span>
+      </span>
+    </div>
+  );
+}
+
+/* ===================== APP ===================== */
+function App() {
+  // reveal on scroll
+  useEffect(()=>{
+    const els = document.querySelectorAll(".reveal");
+    const forceAll = () => els.forEach(e => e.classList.add("in"));
+    if (!("IntersectionObserver" in window)) {
+      forceAll();
+      return;
+    }
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if (en.isIntersecting) {
+          en.target.classList.add("in");
+        } else {
+          en.target.classList.remove("in");
+        }
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+    els.forEach(e => io.observe(e));
+    
+    return ()=>{ io.disconnect(); };
+  }, []);
+
+  return (
+    <React.Fragment>
+      <ScrollProgress/>
+      <StatusBar/>
+      <Nav/>
+      <main id="main">
+        <Hero/>
+        <Stats/>
+        <Projects/>
+        <Rule label="credentials · education"/>
+        <Credentials/>
+        <About/>
+        <Rule label="live model · webgl"/>
+        <NeuralSection/>
+        <Rule label="easter egg"/>
+        <Terminal/>
+        <Contact/>
+      </main>
+      <Footer/>
+    </React.Fragment>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App/>);
+</script>
+<script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script>
+  if (typeof Lenis !== 'undefined') {
+    const lenis = new Lenis({
+      lerp: 0.08,
+      smoothWheel: true,
+    });
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+    requestAnimationFrame(raf);
+  }
+</script>
+</body>
+</html>
